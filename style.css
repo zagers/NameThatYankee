@@ -6,12 +6,21 @@
 
 :root {
     --primary-color: #0C2340;
+    --primary-hover: #1a3a63;
     /* Yankees Navy */
     --secondary-color: #C4CED3;
     /* Gray */
     --background-color: #f4f4f4;
     --text-color: #333;
     --card-bg: #ffffff;
+    --reveal-color: #1d4ed8;
+    --reveal-hover: #1e40af;
+    --success-color: #16a34a;
+    --danger-color: #dc2626;
+    --warning-color: #ffc107;
+    --warning-hover: #e0a800;
+    --disabled-color: #9ca3af;
+    --copied-color: #28a745;
 }
 
 body {
@@ -261,12 +270,11 @@ footer {
 }
 
 .reveal-link {
-    background-color: #1d4ed8;
-    /* Blue */
+    background-color: var(--reveal-color);
 }
 
 .reveal-link:hover {
-    background-color: #1e40af;
+    background-color: var(--reveal-hover);
     transform: translateY(-2px);
     box-shadow: 0 4px 8px rgba(29, 78, 216, 0.3);
 }
@@ -277,13 +285,13 @@ footer {
 }
 
 .quiz-link:hover {
-    background-color: #1a3a63;
+    background-color: var(--primary-hover);
     transform: translateY(-2px);
     box-shadow: 0 4px 8px rgba(12, 35, 64, 0.3);
 }
 
 .action-link.disabled {
-    background-color: #9ca3af !important;
+    background-color: var(--disabled-color) !important;
     color: white;
     cursor: not-allowed;
     pointer-events: none;
@@ -292,7 +300,7 @@ footer {
 }
 
 .quiz-link.disabled:hover {
-    background-color: #9ca3af !important;
+    background-color: var(--disabled-color) !important;
     transform: none !important;
     box-shadow: none !important;
 }
@@ -311,7 +319,7 @@ footer {
 }
 
 .back-link:hover {
-    background-color: #1a3a63;
+    background-color: var(--primary-hover);
 }
 
 .detail-layout,
@@ -441,7 +449,7 @@ footer {
 }
 
 .followup-btn:hover {
-    background-color: #1a3a63;
+    background-color: var(--primary-hover);
     box-shadow: 0 2px 6px rgba(12, 35, 64, 0.25);
     transform: translateY(-1px);
 }
@@ -605,17 +613,17 @@ tbody tr:hover {
 }
 
 #request-hint {
-    background-color: #ffc107;
+    background-color: var(--warning-color);
     /* Yellow */
     color: #212529;
 }
 
 #submit-guess:hover {
-    background-color: #1a3a63;
+    background-color: var(--primary-hover);
 }
 
 #request-hint:hover {
-    background-color: #e0a800;
+    background-color: var(--warning-hover);
 }
 
 #give-up-btn:hover {
@@ -624,7 +632,7 @@ tbody tr:hover {
 
 #submit-guess:disabled,
 #request-hint:disabled {
-    background-color: #adb5bd;
+    background-color: var(--disabled-color);
     cursor: not-allowed;
 }
 
@@ -635,11 +643,11 @@ tbody tr:hover {
 }
 
 .correct {
-    color: #16a34a;
+    color: var(--success-color);
 }
 
 .incorrect {
-    color: #dc2626;
+    color: var(--danger-color);
 }
 
 #hints-container {
@@ -1056,9 +1064,9 @@ tbody tr:hover {
 }
 
 .share-button.copied {
-    background-color: #28a745;
+    background-color: var(--copied-color);
     color: white;
-    border-color: #28a745;
+    border-color: var(--copied-color);
 }
 
 .view-details-link {
@@ -1078,7 +1086,7 @@ tbody tr:hover {
 }
 
 .view-details-link:hover {
-    background-color: #1a3a63;
+    background-color: var(--primary-hover);
     color: white;
 }
 

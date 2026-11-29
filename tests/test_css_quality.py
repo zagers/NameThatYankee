@@ -11,3 +11,24 @@ def test_redundant_component_box_sizing_removed():
     content = STYLE_CSS.read_text(encoding="utf-8")
     # Verify individual components no longer need redundant box-sizing
     assert "box-sizing: border-box;" not in content[content.find("#guess-input {"):content.find("#guess-input {") + 200]
+
+def test_design_tokens_defined():
+    content = STYLE_CSS.read_text(encoding="utf-8")
+    tokens = [
+        "--primary-hover:",
+        "--reveal-color:",
+        "--reveal-hover:",
+        "--success-color:",
+        "--danger-color:",
+        "--warning-color:",
+        "--warning-hover:",
+        "--disabled-color:",
+        "--copied-color:",
+    ]
+    for token in tokens:
+        assert token in content, f"Missing token: {token}"
+
+def test_hardcoded_hover_color_replaced():
+    content = STYLE_CSS.read_text(encoding="utf-8")
+    # Verify the repeated hover color #1a3a63 is using var(--primary-hover)
+    assert "background-color: var(--primary-hover);" in content
