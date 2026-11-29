@@ -54,3 +54,12 @@ def test_header_border_redundancy_removed():
 def test_duplicate_autocomplete_comments_removed():
     content = STYLE_CSS.read_text(encoding="utf-8")
     assert "/* Autocomplete Styles */\n/* --- Autocomplete Styles --- */" not in content
+
+def test_fluid_gallery_grid_definition():
+    content = STYLE_CSS.read_text(encoding="utf-8")
+    assert "grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));" in content
+
+def test_tribute_layout_uses_desktop_first_media_query():
+    content = STYLE_CSS.read_text(encoding="utf-8")
+    assert "@media (min-width: 768px)" not in content
+    assert "@media (max-width: 767px)" in content
