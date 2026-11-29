@@ -32,3 +32,9 @@ def test_hardcoded_hover_color_replaced():
     content = STYLE_CSS.read_text(encoding="utf-8")
     # Verify the repeated hover color #1a3a63 is using var(--primary-hover)
     assert "background-color: var(--primary-hover);" in content
+
+def test_focus_visible_styles_present():
+    content = STYLE_CSS.read_text(encoding="utf-8")
+    assert ":focus-visible" in content
+    assert "outline: 2px solid var(--primary-color);" in content
+    assert "outline-offset: 2px;" in content
