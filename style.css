@@ -1,5 +1,9 @@
 /* ABOUTME: Main stylesheet for the Name That Yankee trivia game. */
 /* ABOUTME: Manages responsive layouts, interactive elements, and broadcast tribute themes. */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
 :root {
     --primary-color: #0C2340;
     /* Yankees Navy */
@@ -569,7 +573,6 @@ tbody tr:hover {
     font-size: 1rem;
     border: 1px solid #ccc;
     border-radius: 5px;
-    box-sizing: border-box;
 }
 
 .quiz-actions {
@@ -964,8 +967,6 @@ tbody tr:hover {
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
     min-width: 0;
     margin: 0 !important;
-    box-sizing: border-box;
-    /* Ensure padding doesn't affect width */
 }
 
 @media (max-width: 800px) {
@@ -1074,7 +1075,6 @@ tbody tr:hover {
     align-items: center;
     justify-content: center;
     height: 3rem;
-    box-sizing: border-box;
 }
 
 .view-details-link:hover {
