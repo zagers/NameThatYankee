@@ -1,0 +1,110 @@
+name: Check GitHub Pages SSL Expiration
+
+on:
+  schedule:
+    # Runs daily at 13:00 UTC (8:00 AM EST / 9:00 AM EDT)
+    - cron: '0 13 * * *'
+  # Allows you to run it manually anytime from the Actions tab
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  check-ssl:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check certificate expiry at the GitHub Pages origin
+        id: ssl
+        run: |
+          set -uo pipefail
+
+          DOMAIN="namethatyankeequiz.com"
+          ORIGIN_HOST="zagers.github.io"
+          THRESHOLD_DAYS=14
+          MARKER="ssl-alert-id-namethatyankeequiz-com"
+
+          echo "marker=$MARKER" >> "$GITHUB_OUTPUT"
+
+          EXPIRY_DATE=$(echo | timeout 20 openssl s_client -servername "$DOMAIN" -connect "$ORIGIN_HOST:443" 2>/dev/null | openssl x509 -noout -enddate 2>/dev/null | cut -d= -f2) || EXPIRY_DATE=""
+
+          if [ -z "$EXPIRY_DATE" ]; then
+            echo "state=error" >> "$GITHUB_OUTPUT"
+            echo "days_left=unknown" >> "$GITHUB_OUTPUT"
+            echo "expiry_date=unknown" >> "$GITHUB_OUTPUT"
+            echo "Could not read the certificate expiry from $ORIGIN_HOST for $DOMAIN"
+            exit 0
+          fi
+
+          EXPIRY_EPOCH=$(date -u -d "$EXPIRY_DATE" +%s 2>/dev/null) || EXPIRY_EPOCH=""
+          if [ -z "$EXPIRY_EPOCH" ]; then
+            echo "state=error" >> "$GITHUB_OUTPUT"
+            echo "days_left=unknown" >> "$GITHUB_OUTPUT"
+            echo "expiry_date=$EXPIRY_DATE" >> "$GITHUB_OUTPUT"
+            echo "Could not parse the certificate expiry date: $EXPIRY_DATE"
+            exit 0
+          fi
+
+          DAYS_LEFT=$(( (EXPIRY_EPOCH - $(date -u +%s)) / 86400 ))
+
+          echo "Certificate for $DOMAIN expires $EXPIRY_DATE ($DAYS_LEFT days remaining)"
+          echo "days_left=$DAYS_LEFT" >> "$GITHUB_OUTPUT"
+          echo "expiry_date=$EXPIRY_DATE" >> "$GITHUB_OUTPUT"
+
+          if [ "$DAYS_LEFT" -le "$THRESHOLD_DAYS" ]; then
+            echo "state=expiring" >> "$GITHUB_OUTPUT"
+          else
+            echo "state=healthy" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Reconcile alert issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          DOMAIN: namethatyankeequiz.com
+          MARKER: ${{ steps.ssl.outputs.marker }}
+          STATE: ${{ steps.ssl.outputs.state }}
+          DAYS_LEFT: ${{ steps.ssl.outputs.days_left }}
+          EXPIRY_DATE: ${{ steps.ssl.outputs.expiry_date }}
+        run: |
+          set -euo pipefail
+
+          ISSUE=$(gh issue list --repo "$REPO" --state open --search "$MARKER in:body" --json number --jq '.[0].number // empty')
+
+          if [ "$STATE" = "healthy" ]; then
+            if [ -n "$ISSUE" ]; then
+              gh issue close "$ISSUE" --repo "$REPO" \
+                --comment "Certificate check recovered; closing this alert."
+            fi
+            exit 0
+          fi
+
+          if [ "$STATE" = "expiring" ]; then
+            TITLE="⚠️ GitHub Pages SSL certificate for $DOMAIN expires in $DAYS_LEFT days"
+            printf -v BODY '%s\n' \
+              "The GitHub Pages SSL certificate for **$DOMAIN** expires on **$EXPIRY_DATE** (**$DAYS_LEFT days remaining**)." \
+              "" \
+              "If Cloudflare is **DNS only** (grey cloud), GitHub renews this certificate automatically and no action is needed. If Cloudflare is **Proxied** (orange cloud), it can block GitHub's renewal validation:" \
+              "" \
+              "1. Temporarily switch the A/CNAME records to **DNS only** (grey cloud)." \
+              "2. In **GitHub > Settings > Pages**, click **Check again** under Custom domain." \
+              "3. Once the certificate refreshes, switch the records back to **Proxied** (orange cloud)." \
+              "" \
+              "Alert ID: $MARKER"
+          else
+            TITLE="⚠️ SSL expiry check failed for $DOMAIN"
+            printf -v BODY '%s\n' \
+              "The scheduled check could not read the certificate for **$DOMAIN** from the GitHub Pages origin. Check manually with:" \
+              "" \
+              '```sh' \
+              "echo | openssl s_client -servername $DOMAIN -connect zagers.github.io:443 | openssl x509 -noout -enddate" \
+              '```' \
+              "" \
+              "Alert ID: $MARKER"
+          fi
+
+          if [ -n "$ISSUE" ]; then
+            gh issue edit "$ISSUE" --repo "$REPO" --title "$TITLE" --body "$BODY"
+          else
+            gh issue create --repo "$REPO" --title "$TITLE" --body "$BODY" --assignee zagers
+          fi
