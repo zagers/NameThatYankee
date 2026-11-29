@@ -38,3 +38,19 @@ def test_focus_visible_styles_present():
     assert ":focus-visible" in content
     assert "outline: 2px solid var(--primary-color);" in content
     assert "outline-offset: 2px;" in content
+
+def test_analytics_chart_grid_specificity():
+    content = STYLE_CSS.read_text(encoding="utf-8")
+    # Verify !important removed from chart-grid
+    assert "display: grid !important;" not in content
+    assert "gap: 1.5rem !important;" not in content
+    # Verify dead margin-top line removed
+    assert "margin-top: 2rem;\n    width: 100%;\n    max-width: 1200px;\n    margin: 2rem auto !important;" not in content
+
+def test_header_border_redundancy_removed():
+    content = STYLE_CSS.read_text(encoding="utf-8")
+    assert "border-bottom: 4px solid var(--primary-color);" not in content
+
+def test_duplicate_autocomplete_comments_removed():
+    content = STYLE_CSS.read_text(encoding="utf-8")
+    assert "/* Autocomplete Styles */\n/* --- Autocomplete Styles --- */" not in content
