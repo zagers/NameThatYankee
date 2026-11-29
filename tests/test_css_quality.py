@@ -63,3 +63,20 @@ def test_tribute_layout_uses_desktop_first_media_query():
     content = STYLE_CSS.read_text(encoding="utf-8")
     assert "@media (min-width: 768px)" not in content
     assert "@media (max-width: 767px)" in content
+
+def test_disabled_button_token_preserves_original_hex():
+    content = STYLE_CSS.read_text(encoding="utf-8")
+    assert "--disabled-color: #9ca3af;" in content
+    assert "--button-disabled-color: #adb5bd;" in content
+    assert "#submit-guess:disabled,\n#request-hint:disabled {\n    background-color: var(--button-disabled-color);" in content
+
+def test_header_focus_ring_contrasts_with_navy_background():
+    content = STYLE_CSS.read_text(encoding="utf-8")
+    assert "header a:focus-visible," in content
+    assert "header [tabindex]:focus-visible {" in content
+    assert "outline-color: #fff;" in content
+
+def test_gallery_focus_ring_not_clipped():
+    content = STYLE_CSS.read_text(encoding="utf-8")
+    assert ".gallery-container:focus-within {" in content
+    assert ".gallery-item:focus-visible {\n    outline: none;\n}" in content

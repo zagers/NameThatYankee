@@ -20,6 +20,7 @@
     --warning-color: #ffc107;
     --warning-hover: #e0a800;
     --disabled-color: #9ca3af;
+    --button-disabled-color: #adb5bd;
     --copied-color: #28a745;
 }
 
@@ -53,6 +54,11 @@ header {
     justify-content: space-between;
     align-items: center;
     text-align: center;
+}
+
+header a:focus-visible,
+header [tabindex]:focus-visible {
+    outline-color: #fff;
 }
 
 header .header-content {
@@ -204,6 +210,11 @@ footer {
     contain-intrinsic-size: auto 450px;
 }
 
+.gallery-container:focus-within {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+}
+
 .gallery-container.completed .gallery-item::after {
     content: '✔';
     position: absolute;
@@ -233,6 +244,10 @@ footer {
     color: inherit;
     position: relative;
     pointer-events: none;
+}
+
+.gallery-item:focus-visible {
+    outline: none;
 }
 
 .gallery-item img {
@@ -639,7 +654,7 @@ tbody tr:hover {
 
 #submit-guess:disabled,
 #request-hint:disabled {
-    background-color: var(--disabled-color);
+    background-color: var(--button-disabled-color);
     cursor: not-allowed;
 }
 
