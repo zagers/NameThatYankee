@@ -82,11 +82,14 @@ export async function initIndex() {
         link.addEventListener('click', () => markAsCompleted(link));
     });
 
-    // Keep completed quiz links from navigating while allowing cursor feedback
-    galleryGrid.addEventListener('click', (event) => {
+    // Keep completed quiz links from navigating through any activation route
+    const preventDisabledLinkNavigation = (event) => {
         if (event.target.closest?.('.action-link.disabled')) {
             event.preventDefault();
         }
+    };
+    ['click', 'auxclick', 'contextmenu', 'dragstart'].forEach((eventName) => {
+        galleryGrid.addEventListener(eventName, preventDisabledLinkNavigation);
     });
 
     // Initial UI update

@@ -28,6 +28,8 @@
 - Non-completed quiz links must remain enabled and focusable → Task 2 asserts they have neither `aria-disabled` nor `tabindex`.
 - `cursor: not-allowed` must actually be reachable → Task 1 asserts the disabled rule has the cursor and no `pointer-events: none`.
 - The box-sizing regression test must not depend on character offsets → Task 1 parses the full `#guess-input` rule block.
+- Middle-click, context menu, and drag must not bypass the guard → Final review adds `auxclick`, `contextmenu`, and `dragstart` jsdom tests plus a Playwright primary/middle-click test.
+- The browser must actually prevent navigation, not just cancel a synthetic event → Final review adds a Chromium E2E case that seeds completion state and checks URL and tab count.
 
 ---
 
@@ -152,19 +154,19 @@ Expected: two FAILURES — `aria-disabled` is `null` instead of `"true"`, and `e
 
 In `js/index.js`, inside `updateCompletedUI()`, after `quizLink.classList.add('disabled')`, set `aria-disabled="true"` and `tabindex="-1"` on `quizLink`.
 
-After the existing `.reveal-link` click listeners in `initIndex()`, add a delegated listener on `galleryGrid` that calls `event.preventDefault()` when `event.target.closest?.('.action-link.disabled')` matches.
+After the existing `.reveal-link` click listeners in `initIndex()`, create a named delegated handler on `galleryGrid` that calls `event.preventDefault()` when `event.target.closest?.('.action-link.disabled')` matches, and register it for `click`, `auxclick`, `contextmenu`, and `dragstart`.
 
 - [ ] **Step 4: Run the focused test to verify it passes**
 
 Run: `node_modules/.bin/vitest run tests/js/index.test.js`
 
-Expected: 8 tests pass.
+Expected: 11 tests pass (including the final-review `auxclick`, `contextmenu`, and `dragstart` cases).
 
 - [ ] **Step 5: Run full verification**
 
 Run: `./run_tests.sh`
 
-Expected: 278 Python unit, 5 automation, 61 E2E/accessibility, and 123 JavaScript/Firebase tests pass; script prints `SUCCESS! ALL TESTS PASSED ACROSS ALL LAYERS!`.
+Expected: 278 Python unit, 5 automation, 62 E2E/accessibility, and 128 JavaScript/Firebase tests pass; script prints `SUCCESS! ALL TESTS PASSED ACROSS ALL LAYERS!`.
 
 Then run `git status --short`; if `admin_data.json` is modified, run `git restore -- admin_data.json`.
 
@@ -179,3 +181,7 @@ git push origin feature/css-improvements
 - [ ] **Step 7: Report back**
 
 Reply to the two actionable PR review comments with the fix summary and the new full-suite result. Do not merge or close PR #185.
+
+## Final Review Follow-up
+
+Whole-branch review found that a `click`-only guard still allowed middle-click navigation via `auxclick`, plus context-menu and drag routes. The guard is now a named handler registered for `click`, `auxclick`, `contextmenu`, and `dragstart`. Added jsdom regression tests for all three additional events and a Playwright test that seeds completion state and verifies both primary and middle clicks leave the user on the index page.

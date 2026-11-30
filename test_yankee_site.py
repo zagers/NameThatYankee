@@ -110,6 +110,27 @@ class TestCleanURLNavigation:
         # Should be redirected to quiz
         expect(page).to_have_url(re.compile(f".*/quiz\\?date={test_slug}$"))
 
+    def test_completed_quiz_link_blocks_activation(self, page: Page):
+        test_slug = "2026-04-19"
+        page.add_init_script(
+            f"localStorage.setItem('nameThatYankeeCompletedPuzzles', JSON.stringify(['{test_slug}']));"
+        )
+        page.goto(BASE_URL)
+
+        quiz_link = page.locator(f'a.quiz-link[href*="date={test_slug}"]').first
+        expect(quiz_link).to_have_class(re.compile(r"\bdisabled\b"))
+
+        original_url = page.url
+        page_count = len(page.context.pages)
+
+        quiz_link.click(force=True)
+        expect(page).to_have_url(original_url)
+
+        quiz_link.click(button="middle", force=True)
+        page.wait_for_timeout(500)
+        assert len(page.context.pages) == page_count
+        expect(page).to_have_url(original_url)
+
     def test_quiz_page_noindex(self, page: Page):
         """Verify that the interactive quiz page has noindex meta tag."""
         page.goto(f"{BASE_URL}quiz?date=2025-07-23")

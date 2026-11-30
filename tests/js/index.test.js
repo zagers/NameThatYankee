@@ -116,6 +116,48 @@ describe('Index DOM tests', () => {
         expect(event.defaultPrevented).toBe(true);
     });
 
+    it('should prevent auxclick on a disabled quiz link', async () => {
+        global.localStorage.setItem('nameThatYankeeCompletedPuzzles', JSON.stringify(['2025-05-15']));
+        await initIndex();
+
+        const quizLink = document.querySelector('.gallery-container .quiz-link');
+        const label = document.createElement('span');
+        quizLink.appendChild(label);
+
+        const event = new MouseEvent('auxclick', { bubbles: true, cancelable: true });
+        label.dispatchEvent(event);
+
+        expect(event.defaultPrevented).toBe(true);
+    });
+
+    it('should prevent contextmenu on a disabled quiz link', async () => {
+        global.localStorage.setItem('nameThatYankeeCompletedPuzzles', JSON.stringify(['2025-05-15']));
+        await initIndex();
+
+        const quizLink = document.querySelector('.gallery-container .quiz-link');
+        const label = document.createElement('span');
+        quizLink.appendChild(label);
+
+        const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+        label.dispatchEvent(event);
+
+        expect(event.defaultPrevented).toBe(true);
+    });
+
+    it('should prevent dragstart on a disabled quiz link', async () => {
+        global.localStorage.setItem('nameThatYankeeCompletedPuzzles', JSON.stringify(['2025-05-15']));
+        await initIndex();
+
+        const quizLink = document.querySelector('.gallery-container .quiz-link');
+        const label = document.createElement('span');
+        quizLink.appendChild(label);
+
+        const event = new Event('dragstart', { bubbles: true, cancelable: true });
+        label.dispatchEvent(event);
+
+        expect(event.defaultPrevented).toBe(true);
+    });
+
     it('should correctly mark completed puzzles with extensionless URLs', async () => {
         global.localStorage.setItem('nameThatYankeeCompletedPuzzles', JSON.stringify(['2026-04-12', '2025-05-15']));
 

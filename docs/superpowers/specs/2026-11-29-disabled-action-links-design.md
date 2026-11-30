@@ -27,14 +27,14 @@ PR #185 feedback flagged that `.action-link.disabled` combines `cursor: not-allo
 
 ## Approaches
 
-1. **Accessible disabled state (chosen):** remove `pointer-events: none` from the CSS, set `aria-disabled="true"` and `tabindex="-1"` when JS marks a quiz link disabled, and add a delegated click guard that calls `preventDefault()` for clicks on `.action-link.disabled`. This restores cursor feedback without re-enabling navigation, and makes keyboard/semantics explicit. Tradeoff: touches both CSS and JS and needs a focused interaction test.
+1. **Accessible disabled state (chosen):** remove `pointer-events: none` from the CSS, set `aria-disabled="true"` and `tabindex="-1"` when JS marks a quiz link disabled, and add a delegated activation guard that calls `preventDefault()` for `click`, `auxclick`, `contextmenu`, and `dragstart` on `.action-link.disabled`. This restores cursor feedback without re-enabling navigation through primary clicks, middle-clicks, context menus, dragging, or keyboard activation. Tradeoff: touches both CSS and JS and needs focused interaction tests in jsdom and a browser.
 2. **Literal bot suggestion:** remove only `pointer-events: none`. Minimal diff, but completed quiz links become clickable again because their `href` remains.
 3. **Drop the link target:** remove `href` from disabled quiz links and add `aria-disabled`. Blocks navigation without a click guard, but changes link semantics and risks tests that expect an `href`.
 
 ## How
 
 - In `updateCompletedUI()`, when a completed quiz link is found, add the existing `disabled` class and set `aria-disabled="true"` and `tabindex="-1"`.
-- Add a delegated click listener on `galleryGrid` that intercepts clicks whose target is inside `.action-link.disabled` and calls `event.preventDefault()`.
+- Add a named delegated listener on `galleryGrid`, registered for `click`, `auxclick`, `contextmenu`, and `dragstart`, that calls `event.preventDefault()` when the event target is inside `.action-link.disabled`.
 - Remove `pointer-events: none` from the `.action-link.disabled` rule in `style.css`, leaving `cursor: not-allowed` and the existing disabled visuals intact.
 - Replace `test_redundant_component_box_sizing_removed`'s fixed 200-character window with a helper that extracts the complete `#guess-input` rule block.
 - Add TDD tests for both behaviors before implementation.
