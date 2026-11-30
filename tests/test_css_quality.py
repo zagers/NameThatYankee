@@ -2,15 +2,37 @@ from pathlib import Path
 
 STYLE_CSS = Path(__file__).parent.parent / "style.css"
 
+
+def _rule_block(content: str, selector: str) -> str:
+    start = content.find(f"{selector} {{")
+    assert start != -1, f"Missing rule: {selector}"
+    open_brace = content.find("{", start)
+    depth = 0
+    for index in range(open_brace, len(content)):
+        if content[index] == "{":
+            depth += 1
+        elif content[index] == "}":
+            depth -= 1
+            if depth == 0:
+                return content[start:index + 1]
+    raise AssertionError(f"Unclosed rule: {selector}")
+
+
 def test_universal_box_sizing_present():
     content = STYLE_CSS.read_text(encoding="utf-8")
     assert "*, *::before, *::after" in content
     assert "box-sizing: border-box;" in content
 
+
 def test_redundant_component_box_sizing_removed():
-    content = STYLE_CSS.read_text(encoding="utf-8")
-    # Verify individual components no longer need redundant box-sizing
-    assert "box-sizing: border-box;" not in content[content.find("#guess-input {"):content.find("#guess-input {") + 200]
+    block = _rule_block(STYLE_CSS.read_text(encoding="utf-8"), "#guess-input")
+    assert "box-sizing: border-box;" not in block
+
+
+def test_disabled_action_link_keeps_cursor_feedback():
+    block = _rule_block(STYLE_CSS.read_text(encoding="utf-8"), ".action-link.disabled")
+    assert "cursor: not-allowed;" in block
+    assert "pointer-events: none;" not in block
 
 def test_design_tokens_defined():
     content = STYLE_CSS.read_text(encoding="utf-8")

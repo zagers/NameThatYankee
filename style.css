@@ -322,7 +322,6 @@ footer {
     background-color: var(--disabled-color);
     color: white;
     cursor: not-allowed;
-    pointer-events: none;
     transform: none;
     box-shadow: none;
 }
