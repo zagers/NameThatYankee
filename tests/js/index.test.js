@@ -44,16 +44,16 @@ describe('Index DOM tests', () => {
             
             <div id="gallery-grid">
                 <div class="gallery-container">
-                    <a class="reveal-link" href="2025-05-15.html">Reveal</a>
-                    <a class="quiz-link" href="quiz.html?date=2025-05-15">Quiz</a>
+                    <a class="action-link reveal-link" href="2025-05-15.html">Reveal</a>
+                    <a class="action-link quiz-link" href="quiz.html?date=2025-05-15">Quiz</a>
                 </div>
                 <div class="gallery-container">
-                    <a class="reveal-link" href="2025-06-01.html">Reveal</a>
-                    <a class="quiz-link" href="quiz.html?date=2025-06-01">Quiz</a>
+                    <a class="action-link reveal-link" href="2025-06-01.html">Reveal</a>
+                    <a class="action-link quiz-link" href="quiz.html?date=2025-06-01">Quiz</a>
                 </div>
                 <div class="gallery-container">
-                    <a class="reveal-link" href="2026-04-12">Reveal</a>
-                    <a class="quiz-link" href="quiz.html?date=2026-04-12">Quiz</a>
+                    <a class="action-link reveal-link" href="2026-04-12">Reveal</a>
+                    <a class="action-link quiz-link" href="quiz.html?date=2026-04-12">Quiz</a>
                 </div>
             </div>
             <div id="no-results" style="display: none;">No Results Found</div>
@@ -83,6 +83,79 @@ describe('Index DOM tests', () => {
 
         // The second one shouldn't be completed
         expect(containers[1].classList.contains('completed')).toBe(false);
+    });
+
+    it('should expose completed quiz links as disabled without removing href', async () => {
+        global.localStorage.setItem('nameThatYankeeCompletedPuzzles', JSON.stringify(['2025-05-15']));
+
+        await initIndex();
+
+        const containers = document.querySelectorAll('.gallery-container');
+        const completedQuiz = containers[0].querySelector('.quiz-link');
+        const openQuiz = containers[1].querySelector('.quiz-link');
+
+        expect(completedQuiz.getAttribute('href')).toBe('quiz.html?date=2025-05-15');
+        expect(completedQuiz.getAttribute('aria-disabled')).toBe('true');
+        expect(completedQuiz.getAttribute('tabindex')).toBe('-1');
+        expect(openQuiz.hasAttribute('aria-disabled')).toBe(false);
+        expect(openQuiz.hasAttribute('tabindex')).toBe(false);
+    });
+
+    it('should prevent navigation when a nested element in a disabled quiz link is clicked', async () => {
+        global.localStorage.setItem('nameThatYankeeCompletedPuzzles', JSON.stringify(['2025-05-15']));
+        await initIndex();
+
+        const quizLink = document.querySelector('.gallery-container .quiz-link');
+        const label = document.createElement('span');
+        label.textContent = 'Quiz';
+        quizLink.appendChild(label);
+
+        const event = new MouseEvent('click', { bubbles: true, cancelable: true });
+        label.dispatchEvent(event);
+
+        expect(event.defaultPrevented).toBe(true);
+    });
+
+    it('should prevent auxclick on a disabled quiz link', async () => {
+        global.localStorage.setItem('nameThatYankeeCompletedPuzzles', JSON.stringify(['2025-05-15']));
+        await initIndex();
+
+        const quizLink = document.querySelector('.gallery-container .quiz-link');
+        const label = document.createElement('span');
+        quizLink.appendChild(label);
+
+        const event = new MouseEvent('auxclick', { bubbles: true, cancelable: true });
+        label.dispatchEvent(event);
+
+        expect(event.defaultPrevented).toBe(true);
+    });
+
+    it('should prevent contextmenu on a disabled quiz link', async () => {
+        global.localStorage.setItem('nameThatYankeeCompletedPuzzles', JSON.stringify(['2025-05-15']));
+        await initIndex();
+
+        const quizLink = document.querySelector('.gallery-container .quiz-link');
+        const label = document.createElement('span');
+        quizLink.appendChild(label);
+
+        const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+        label.dispatchEvent(event);
+
+        expect(event.defaultPrevented).toBe(true);
+    });
+
+    it('should prevent dragstart on a disabled quiz link', async () => {
+        global.localStorage.setItem('nameThatYankeeCompletedPuzzles', JSON.stringify(['2025-05-15']));
+        await initIndex();
+
+        const quizLink = document.querySelector('.gallery-container .quiz-link');
+        const label = document.createElement('span');
+        quizLink.appendChild(label);
+
+        const event = new Event('dragstart', { bubbles: true, cancelable: true });
+        label.dispatchEvent(event);
+
+        expect(event.defaultPrevented).toBe(true);
     });
 
     it('should correctly mark completed puzzles with extensionless URLs', async () => {

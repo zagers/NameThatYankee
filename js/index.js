@@ -56,7 +56,11 @@ export async function initIndex() {
             if (completedPuzzles.includes(date)) {
                 item.classList.add('completed');
                 const quizLink = item.querySelector('.quiz-link');
-                if (quizLink) quizLink.classList.add('disabled');
+                if (quizLink) {
+                    quizLink.classList.add('disabled');
+                    quizLink.setAttribute('aria-disabled', 'true');
+                    quizLink.setAttribute('tabindex', '-1');
+                }
             }
         });
     }
@@ -76,6 +80,16 @@ export async function initIndex() {
     const revealLinks = document.querySelectorAll('.reveal-link');
     revealLinks.forEach(link => {
         link.addEventListener('click', () => markAsCompleted(link));
+    });
+
+    // Keep completed quiz links from navigating through any activation route
+    const preventDisabledLinkNavigation = (event) => {
+        if (event.target.closest?.('.action-link.disabled')) {
+            event.preventDefault();
+        }
+    };
+    ['click', 'auxclick', 'contextmenu', 'dragstart'].forEach((eventName) => {
+        galleryGrid.addEventListener(eventName, preventDisabledLinkNavigation);
     });
 
     // Initial UI update
