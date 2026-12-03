@@ -49,6 +49,7 @@
     "@hono/node-server": "2.1.6",
     "@opentelemetry/core": "2.10.0",
     "nanoid": "3.3.18",
+    "tar": "8.1.2",
     "@modelcontextprotocol/sdk": {
       ".": "1.32.1",
       "body-parser": "2.4.0"
