@@ -5,7 +5,7 @@ annotated-types==0.7.0
 anyio==4.15.1
 attrs==25.4.0
 axe-playwright-python==0.1.7
-axe-selenium-python==2.1.6
+axe-selenium-python==3.0.0
 beautifulsoup4==4.14.3
 certifi==2026.10.19
 cffi==2.0.0
