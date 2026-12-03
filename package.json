@@ -78,6 +78,6 @@
     "@vitest/ui": "^4.1.12",
     "firebase-tools": "15.32.1",
     "jsdom": "^28.1.0",
-    "vitest": "^4.1.12"
+    "vitest": "^5.1.2"
   }
 }
