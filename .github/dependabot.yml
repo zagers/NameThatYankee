@@ -1,5 +1,5 @@
-# ABOUTME: Dependabot configuration for automated dependency updates.
-# ABOUTME: Groups routine npm, pip, and GitHub Actions bumps into weekly PRs.
+# ABOUTME: Dependabot configuration for security-only dependency updates.
+# ABOUTME: Routine version updates are disabled; security updates are grouped weekly.
 
 version: 2
 
@@ -10,18 +10,16 @@ updates:
     schedule:
       interval: "weekly"
       day: "monday"
-    open-pull-requests-limit: 5
+    # 0 disables routine version-update PRs. Security updates use their own fixed limit of 10.
+    open-pull-requests-limit: 0
     commit-message:
       prefix: "chore"
       include: "scope"
     groups:
-      npm-minor-patch:
-        applies-to: version-updates
+      npm-security:
+        applies-to: security-updates
         patterns:
           - "*"
-        update-types:
-          - "minor"
-          - "patch"
 
   # Python dependencies (requirements.txt)
   - package-ecosystem: "pip"
@@ -29,18 +27,15 @@ updates:
     schedule:
       interval: "weekly"
       day: "monday"
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 0
     commit-message:
       prefix: "chore"
       include: "scope"
     groups:
-      pip-minor-patch:
-        applies-to: version-updates
+      pip-security:
+        applies-to: security-updates
         patterns:
           - "*"
-        update-types:
-          - "minor"
-          - "patch"
 
   # GitHub Actions workflow dependencies
   - package-ecosystem: "github-actions"
@@ -48,11 +43,12 @@ updates:
     schedule:
       interval: "weekly"
       day: "monday"
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 0
     commit-message:
       prefix: "chore"
       include: "scope"
     groups:
-      github-actions:
+      github-actions-security:
+        applies-to: security-updates
         patterns:
           - "*"
