@@ -43,8 +43,11 @@ if __name__ == "__main__":
         print(f"Error: Directory '{DIRECTORY}' does not exist.")
         sys.exit(1)
         
-    socketserver.TCPServer.allow_reuse_address = True
-    with socketserver.TCPServer(("", PORT), CleanURLHandler) as httpd:
+    class ThreadingServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
+        daemon_threads = True
+        allow_reuse_address = True
+
+    with ThreadingServer(("", PORT), CleanURLHandler) as httpd:
         print(f"Serving '{DIRECTORY}' at http://localhost:{PORT}")
         print("Supporting clean URLs (e.g. /2026-04-12 -> /2026-04-12.html)")
         try:
